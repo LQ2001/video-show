@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>视频展播 · 儒满华夏 / 溯字寻根</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --border: rgba(212, 175, 106, 0.22);
+      --gold: #e0bd7b;
+      --gold-dim: rgba(224, 189, 123, 0.16);
+      --text: #f3efe6;
+      --muted: #9ca3af;
+    }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top, #1d212b 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 14px 36px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      background: var(--gold-dim);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tab small {
+      font-size: 11px;
+      opacity: 0.72;
+      font-weight: 400;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(224, 189, 123, 0.22), rgba(224, 189, 123, 0.08));
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+    }
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    .video-box {
+      position: relative;
+      width: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+    video {
+      width: 100%;
+      max-height: 70vh;
+      display: block;
+      background: #000;
+      outline: none;
+    }
+    .meta-bar {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .meta-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .meta-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .speed-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .speed-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .speed-btn.active {
+      background: var(--gold);
+      color: #111;
+      font-weight: 600;
+    }
+    .dl-btn {
+      text-decoration: none;
+      font-size: 12px;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      background: var(--gold-dim);
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .tip {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">高清视频展播</div>
+      <h1 id="pageTitle">儒满华夏</h1>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-index="0" type="button">
+        <span>儒满华夏</span>
+        <small>视频一 · 高清版</small>
+      </button>
+      <button class="tab" data-index="1" type="button">
+        <span>溯字寻根</span>
+        <small>视频二 · 高清版</small>
+      </button>
+    </div>
+
+    <div class="player-card">
+      <div class="video-box">
+        <video
+          id="player"
+          controls
+          playsinline
+          webkit-playsinline="true"
+          x5-playsinline="true"
+          x5-video-player-type="h5-page"
+          preload="metadata"
+        ></video>
+      </div>
+      <div class="meta-bar">
+        <div>
+          <div class="meta-title" id="videoTitle">儒满华夏</div>
+          <div class="meta-sub" id="videoSub">点击播放按钮即可在线观看 · 支持全屏与进度拖动</div>
+        </div>
+        <div class="controls">
+          <div class="speed-group" aria-label="播放倍速">
+            <button class="speed-btn active" data-rate="1" type="button">1.0x</button>
+            <button class="speed-btn" data-rate="1.25" type="button">1.25x</button>
+            <button class="speed-btn" data-rate="1.5" type="button">1.5x</button>
+            <button class="speed-btn" data-rate="2" type="button">2.0x</button>
+          </div>
+          <a id="downloadLink" class="dl-btn" href="#" download>保存原视频</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="tip">提示：如遇加载缓冲，请稍候片刻或切换至 Wi-Fi / 5G 网络观看</p>
+  </div>
+
+  <script>
+    const VIDEOS = [
+      {
+        id: '1',
+        title: '儒满华夏',
+        url: 'https://sp-1311339384.cos.ap-shanghai.myqcloud.com/%E5%84%92%E6%BB%A1%E5%8D%8E%E5%A4%8F.mp4'
+      },
+      {
+        id: '2',
+        title: '溯字寻根',
+        url: 'https://sp-1311339384.cos.ap-shanghai.myqcloud.com/%E6%BA%AF%E5%AD%97%E5%AF%BB%E6%A0%B9.mp4'
+      }
+    ];
+
+    const player = document.getElementById('player');
+    const pageTitle = document.getElementById('pageTitle');
+    const videoTitle = document.getElementById('videoTitle');
+    const downloadLink = document.getElementById('downloadLink');
+    const tabs = document.querySelectorAll('.tab');
+    const speedBtns = document.querySelectorAll('.speed-btn');
+
+    let currentRate = 1;
+
+    function loadVideo(idx, autoplay) {
+      const item = VIDEOS[idx] || VIDEOS[0];
+      tabs.forEach((t, i) => t.classList.toggle('active', i === idx));
+      pageTitle.textContent = item.title;
+      videoTitle.textContent = item.title;
+      document.title = item.title + ' · 视频展播';
+      downloadLink.href = item.url;
+      downloadLink.setAttribute('download', item.title + '.mp4');
+
+      player.pause();
+      player.src = item.url;
+      player.load();
+      player.playbackRate = currentRate;
+      if (autoplay) {
+        player.play().catch(function () {});
+      }
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index, 10);
+        loadVideo(idx, true);
+      });
+    });
+
+    speedBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentRate = parseFloat(btn.dataset.rate);
+        player.playbackRate = currentRate;
+        speedBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const vParam = params.get('v');
+    const initialIdx = vParam === '2' ? 1 : 0;
+    loadVideo(initialIdx, false);
+  </script>
+</body>
+</html>
